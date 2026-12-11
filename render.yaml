@@ -1,0 +1,83 @@
+services:
+  - type: web
+    name: servicios-publicos-auth
+    runtime: node
+    plan: free
+    repo: https://github.com/santiago162/Refuerzo-final
+    branch: srv-autenticacion
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_EXPIRES_IN
+        value: 2h
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_CALLBACK_URL
+        value: https://servicios-publicos-auth.onrender.com/api/auth/google/callback
+      - key: APP_REDIRECT_URL
+        value: https://servicios-publicos-web.onrender.com
+      - key: ALLOWED_ORIGIN
+        value: https://servicios-publicos-web.onrender.com
+
+  - type: web
+    name: servicios-publicos-api
+    runtime: node
+    plan: free
+    repo: https://github.com/santiago162/Refuerzo-final
+    branch: srv-servicios
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: ALLOWED_ORIGIN
+        value: https://servicios-publicos-web.onrender.com
+      - key: OPEN_METEO_URL
+        value: https://archive-api.open-meteo.com/v1/archive
+
+  - type: web
+    name: servicios-publicos-reports
+    runtime: node
+    plan: free
+    repo: https://github.com/santiago162/Refuerzo-final
+    branch: srv-reportes
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /
+    envVars:
+      - key: JWT_SECRET
+        sync: false
+      - key: SERVICE_API_URL
+        value: https://servicios-publicos-api.onrender.com
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: GEMINI_MODEL
+        value: gemini-2.0-flash
+      - key: ALLOWED_ORIGIN
+        value: https://servicios-publicos-web.onrender.com
+
+  - type: web
+    name: servicios-publicos-web
+    runtime: static
+    plan: free
+    repo: https://github.com/santiago162/Refuerzo-final
+    branch: frontend-react
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_AUTH_API_URL
+        value: https://servicios-publicos-auth.onrender.com
+      - key: VITE_SERVICES_API_URL
+        value: https://servicios-publicos-api.onrender.com
+      - key: VITE_REPORTS_API_URL
+        value: https://servicios-publicos-reports.onrender.com

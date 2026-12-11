@@ -15,10 +15,12 @@ React :5173
                        └─ Gemini (borradores; fallback local)
 ```
 
-En local, configure `SERVICE_API_URL=http://localhost:3000`. En producción
-configúrelo con la URL HTTPS pública. Las carpetas sustituyen temporalmente a
-las ramas independientes que exige la entrega; al publicar en Git, coloque el
-contenido de cada carpeta en su rama correspondiente.
+El repositorio está publicado en
+`https://github.com/santiago162/Refuerzo-final`. `main` conserva la
+documentación, SQL y colección; las cuatro ramas de despliegue ya están
+separadas y cada una tiene su aplicación en la raíz. Las carpetas siguen
+disponibles en `main` para desarrollo local. En producción, `SERVICE_API_URL`
+debe ser la URL HTTPS pública del servicio de negocio.
 
 Las cuentas OAuth y los clientes registrados son entidades separadas. Para
 mantener el alcance sin roles de esta evaluación, cualquier cuenta autenticada
@@ -27,12 +29,17 @@ de propiedad entre cuenta y cliente.
 
 ## Componentes
 
-| Componente | Carpeta | Puerto | Responsabilidad |
-|---|---|---:|---|
-| Autenticación | `auth-service/` | 3001 | OAuth 2.0 Google, códigos de un solo uso, JWT |
-| Servicios públicos | `public-services/` | 3000 | Clientes, servicios, consumos, facturas, PQRS |
-| Reportes e IA | `reports-service/` | 3002 | Tres reportes PDF, integración Gemini |
-| Interfaz | `frontend/` | 5173 | Aplicación React/Vite |
+| Componente | Carpeta y rama | Plataforma | URL prevista (pendiente de desplegar) | Responsabilidad |
+|---|---|---|---|---|
+| Autenticación | `auth-service/` · [`srv-autenticacion`](https://github.com/santiago162/Refuerzo-final/tree/srv-autenticacion) | Render Web | `https://servicios-publicos-auth.onrender.com` | OAuth 2.0 Google, códigos de un solo uso, JWT |
+| Servicios públicos | `public-services/` · [`srv-servicios`](https://github.com/santiago162/Refuerzo-final/tree/srv-servicios) | Render Web | `https://servicios-publicos-api.onrender.com` | Clientes, servicios, consumos, facturas, PQRS |
+| Reportes e IA | `reports-service/` · [`srv-reportes`](https://github.com/santiago162/Refuerzo-final/tree/srv-reportes) | Render Web | `https://servicios-publicos-reports.onrender.com` | Tres reportes PDF, integración Gemini |
+| Interfaz | `frontend/` · [`frontend-react`](https://github.com/santiago162/Refuerzo-final/tree/frontend-react) | Render Static Site | `https://servicios-publicos-web.onrender.com` | Aplicación React/Vite |
+
+El despliegue de Render se preconfiguró en `render.yaml` para estas ramas. Las
+URLs definidas son las esperadas por la plantilla; después de aplicar el
+Blueprint confirma las URLs asignadas por Render y actualiza las variables si
+Render asigna un dominio diferente.
 
 Cada backend tiene su propio `package.json`, `.env.example`, `.gitignore`,
 comando `npm start` y organización por capas `routes → middleware →
@@ -110,12 +117,16 @@ fecha, correo del solicitante, paginación y “Sin registros” cuando correspo
 
 ## Pruebas y despliegue
 
-Ejecute `npm test` dentro de cada backend para validaciones unitarias. Despliegue
-cada carpeta como proyecto independiente en Render o Vercel y defina su `PORT`
-y variables en el panel. En Vercel adapte el arranque a funciones serverless;
-en Render el servidor Express puede ejecutarse directamente con `npm start`.
-Configure CORS con los dominios reales y mantenga los cuatro componentes
-activos para la evaluación.
+Ejecute `npm test` dentro de cada backend para validaciones unitarias. Para
+iniciar el despliegue en Render, abra **New → Blueprint**, seleccione este
+repositorio y aplique `render.yaml`. Render pedirá las variables marcadas
+`sync: false`: use la misma `DATABASE_URL` y el mismo `JWT_SECRET` en auth y
+servicios; reutilice ese `JWT_SECRET` también en reportes. La clave Gemini es
+opcional. En Google Cloud registre como redirect URI
+`https://servicios-publicos-auth.onrender.com/api/auth/google/callback` y como
+origen autorizado `https://servicios-publicos-web.onrender.com`. Si Render
+asigna otras URLs, actualice `GOOGLE_CALLBACK_URL`, `APP_REDIRECT_URL`,
+`ALLOWED_ORIGIN`, `SERVICE_API_URL` y las `VITE_*`, y vuelva a desplegar.
 
 La colección Postman inicial está en `postman/servicios-publicos.postman_collection.json`.
 No se incluyen direcciones de despliegue, credenciales, capturas ni PDFs de
