@@ -69,7 +69,6 @@ services:
   - type: web
     name: servicios-publicos-web
     runtime: static
-    plan: free
     repo: https://github.com/santiago162/Refuerzo-final
     branch: frontend-react
     buildCommand: npm ci && npm run build
