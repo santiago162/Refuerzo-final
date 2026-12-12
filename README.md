@@ -132,6 +132,12 @@ La colección Postman inicial está en `postman/servicios-publicos.postman_colle
 No se incluyen direcciones de despliegue, credenciales, capturas ni PDFs de
 ejemplo porque requieren cuentas y datos reales del aprendiz.
 
+## Video de demostración
+
+[Ver el video de demostración del proyecto](videos/node-js-2.mp4)
+
+El archivo se almacena con Git LFS debido a su tamaño.
+
 ## Guion de exposición (5 minutos)
 
 1. (45 s) Tres servicios: identidad, negocio y reportes, aislados por
